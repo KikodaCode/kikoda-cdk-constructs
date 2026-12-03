@@ -53,7 +53,6 @@ codecov.*
 /lib
 /dist/
 !/.eslintrc.json
-!/projenrc/tsconfig.json
 .jsii
 tsconfig.json
 !/API.md
@@ -76,6 +75,7 @@ test/website/website.integ.snapshot/**/manifest.json
 test/website/website.integ.snapshot/tree.json
 test/website/website.integ.snapshot/**/tree.json
 !/test/tsconfig.json
+!/projenrc/tsconfig.json
 !/codecov.yml
 !/.github/pull_request_template.md
 !/CONTRIBUTING.md
