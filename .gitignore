@@ -9,7 +9,7 @@
 !/package.json
 !/LICENSE
 !/.npmignore
-logs
+/logs
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -37,9 +37,12 @@ test/dist/spa_local_build_artifact
 junit.xml
 /coverage/
 !/.github/workflows/build.yml
+!/.github/workflows/self-mutation.yml
 /dist/changelog.md
 /dist/version.txt
 !/.github/workflows/release.yml
+codecov
+codecov.*
 !/.mergify.yml
 !/.github/workflows/upgrade-main.yml
 !/.prettierignore
@@ -50,6 +53,7 @@ junit.xml
 /lib
 /dist/
 !/.eslintrc.json
+!/projenrc/tsconfig.json
 .jsii
 tsconfig.json
 !/API.md
@@ -71,6 +75,7 @@ test/website/website.integ.snapshot/manifest.json
 test/website/website.integ.snapshot/**/manifest.json
 test/website/website.integ.snapshot/tree.json
 test/website/website.integ.snapshot/**/tree.json
+!/test/tsconfig.json
 !/codecov.yml
 !/.github/pull_request_template.md
 !/CONTRIBUTING.md

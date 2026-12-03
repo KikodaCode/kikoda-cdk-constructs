@@ -8,10 +8,10 @@
     "inlineSourceMap": true,
     "inlineSources": true,
     "lib": [
-      "es2019"
+      "es2022"
     ],
-    "module": "CommonJS",
-    "noEmitOnError": false,
+    "module": "node16",
+    "noEmitOnError": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitAny": true,
     "noImplicitReturns": true,
@@ -23,13 +23,20 @@
     "strictNullChecks": true,
     "strictPropertyInitialization": true,
     "stripInternal": true,
-    "target": "ES2019"
+    "target": "ES2022",
+    "types": [
+      "fs-extra",
+      "jest",
+      "lodash",
+      "minimatch",
+      "node"
+    ],
+    "skipLibCheck": true,
+    "isolatedModules": true
   },
   "include": [
     "src/**/*.ts",
-    "test/**/*.ts",
-    ".projenrc.ts",
-    "projenrc/**/*.ts"
+    "test/**/*.ts"
   ],
   "exclude": [
     "node_modules"
