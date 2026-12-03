@@ -280,7 +280,7 @@ function validateVersionName(version?: string) {
     );
   }
 
-  if (!version.match(/^[a-zA-Z0-9_\-.]$/)) {
+  if (!version.match(/^[a-zA-Z0-9_\-.]+$/)) {
     throw new Error(
       `Version must only contain letters, numbers, and the following 3 symbols _-.; got ${version}`,
     );

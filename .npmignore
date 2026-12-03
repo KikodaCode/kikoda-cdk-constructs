@@ -23,11 +23,13 @@ dist
 /.projenrc.js
 tsconfig.tsbuildinfo
 /.eslintrc.json
+/projenrc/tsconfig.json
 !.jsii
 test/.tmp
 test/branch-pipelines.integ.snapshot
 test/website/.tmp
 test/website/website.integ.snapshot
+/test/tsconfig.json
 /.gitattributes
 /.projenrc.ts
 /projenrc

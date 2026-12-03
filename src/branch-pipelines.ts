@@ -2,7 +2,7 @@ import { App, StackProps, Stage } from 'aws-cdk-lib';
 import { RepositoryConfig } from './code-source';
 import { StageConfig, PipelineConfig, ComponentPipelineStack } from './component-pipeline-stack';
 
-export { StageConfig, PipelineConfig } from './component-pipeline-stack';
+export type { StageConfig, PipelineConfig } from './component-pipeline-stack';
 
 /**
  * Configuration for the component to be deployed.

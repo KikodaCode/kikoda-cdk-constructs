@@ -2,7 +2,14 @@ import { KikodaOpenSourceProject } from '@kikoda/projen-templates';
 import { YamlFile } from 'projen';
 import { AwsCdkConstructLibrary } from 'projen/lib/awscdk';
 import { GithubCredentials } from 'projen/lib/github';
-import { ArrowParens, EndOfLine, TrailingComma } from 'projen/lib/javascript';
+import {
+  ArrowParens,
+  EndOfLine,
+  NodePackageManager,
+  TrailingComma,
+  TypescriptConfig,
+  TypescriptConfigExtends,
+} from 'projen/lib/javascript';
 
 const project = new AwsCdkConstructLibrary({
   name: 'kikoda-cdk-constructs',
@@ -12,13 +19,17 @@ const project = new AwsCdkConstructLibrary({
   authorAddress: 'platform@kikoda.com',
   repositoryUrl: 'https://github.com/KikodaCode/kikoda-cdk-constructs.git',
   packageName: '@kikoda/cdk-constructs',
+  packageManager: NodePackageManager.YARN_CLASSIC,
   defaultReleaseBranch: 'main',
   keywords: ['cdk', 'awscdk', 'compliance', 'configuration', 'websites', 'scaffolding', 'cicd'],
   stability: 'experimental',
   license: 'Apache-2.0',
   cdkVersion: '2.156.0',
   workflowNodeVersion: '22',
+  npmTrustedPublishing: true,
   projenrcTs: true,
+  // jsii 1.x generates its own `tsconfig.json` which conflicts with projen.
+  disableTsconfig: true,
   devContainer: true,
   vscode: true,
   docgen: true,
@@ -39,25 +50,24 @@ const project = new AwsCdkConstructLibrary({
     },
   },
   tsconfig: {
-    compilerOptions: { esModuleInterop: true },
+    compilerOptions: { esModuleInterop: true, skipLibCheck: true },
   },
+  jsiiVersion: '1.x',
   deps: ['@kikoda/generated-config'] /* Runtime dependencies of this module. */,
   peerDeps: ['@kikoda/generated-config'] /* Peer dependencies of this module. */,
   bundledDeps: [
-    'esbuild',
     '@yarnpkg/esbuild-plugin-pnp',
-    'lodash@4.17.21',
+    'esbuild',
     'fs-extra',
+    'lodash',
     'minimatch',
   ] /* Dependencies that must be bundled into this module. */,
   devDeps: [
     '@jest/globals',
     '@kikoda/generated-config',
     '@kikoda/projen-templates',
-    '@types/md5',
-    '@types/uuid',
-    '@types/lodash@4.14.191',
     '@types/fs-extra',
+    '@types/lodash@4.14.191',
     '@types/minimatch',
     'delay',
   ] /* Build dependencies for this module. */,
@@ -74,11 +84,31 @@ const project = new AwsCdkConstructLibrary({
       coveragePathIgnorePatterns: ['/node_modules/', 'test/util.ts'],
     },
   },
-  dotnet: {
+  publishToNuget: {
     dotNetNamespace: 'Kikoda.CdkConstructs',
     packageId: 'Kikoda.CdkConstructs',
   },
 });
+
+/**
+ * Create `test/tsconfig.json` for jsii 1.x <-> projen compatibility.
+ */
+new TypescriptConfig(project, {
+  fileName: 'test/tsconfig.json',
+  extends: TypescriptConfigExtends.fromTypescriptConfigs([project.tsconfigDev!]),
+  include: ['**/*.ts'],
+  exclude: ['node_modules'],
+  compilerOptions: {
+    isolatedModules: true,
+    noEmit: true,
+    rootDir: '..',
+    skipLibCheck: true,
+    stripInternal: true,
+  },
+});
+
+// Unignore `projenrc/tsconfig.json` from git.
+project.addGitIgnore('!/projenrc/tsconfig.json');
 
 /**
  * Unable to upgrade to `jsii@5` and `jsii-rosetta@5` because of inclusion of
