@@ -1,7 +1,7 @@
 import { KikodaOpenSourceProject } from '@kikoda/projen-templates';
 import { YamlFile } from 'projen';
 import { AwsCdkConstructLibrary } from 'projen/lib/awscdk';
-import { GithubCredentials } from 'projen/lib/github';
+import { GithubCredentials, PullRequestLintTrigger } from 'projen/lib/github';
 import {
   ArrowParens,
   EndOfLine,
@@ -25,7 +25,6 @@ const project = new AwsCdkConstructLibrary({
   stability: 'experimental',
   license: 'Apache-2.0',
   cdkVersion: '2.156.0',
-  workflowNodeVersion: '22',
   npmTrustedPublishing: true,
   projenrcTs: true,
   // jsii 1.x generates its own `tsconfig.json` which conflicts with projen.
@@ -74,6 +73,9 @@ const project = new AwsCdkConstructLibrary({
   gitignore: ['test/dist/spa_local_build_artifact'],
   githubOptions: {
     projenCredentials: GithubCredentials.fromApp(),
+    pullRequestLintOptions: {
+      trigger: PullRequestLintTrigger.PULL_REQUEST,
+    },
   },
   autoApproveUpgrades: true,
   autoApproveOptions: {
