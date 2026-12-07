@@ -25,7 +25,6 @@ const project = new AwsCdkConstructLibrary({
   stability: 'experimental',
   license: 'Apache-2.0',
   cdkVersion: '2.156.0',
-  workflowNodeVersion: '22',
   npmTrustedPublishing: true,
   projenrcTs: true,
   // jsii 1.x generates its own `tsconfig.json` which conflicts with projen.
