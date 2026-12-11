@@ -1,0 +1,52 @@
+name: learn
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  learn:
+    name: Learn
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Node
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: lts/*
+          package-manager-cache: false
+
+      - name: Setup Dotnet
+        uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: 6.x
+          cache: false
+
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: .repo
+      - name: Install Dependencies
+        id: install_dependencies
+        run: cd .repo && yarn install --check-files --frozen-lockfile
+      - name: Create dotnet artifact
+        id: create_dotnet_artifact
+        run: cd .repo && npx projen package:dotnet
+      - name: Collect dotnet artifact
+        id: collect_dotnet_artifact
+        run: mv .repo/dist dist
+      - name: Echo
+        run: echo "NUGET_USERNAME -> $NUGET_USERNAME"
+        env:
+          NUGET_USERNAME: ${{ secrets.NUGET_USERNAME }}
+      - name: NuGet login
+        id: nuget_login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USERNAME }}
+
+      - name: Publish NuGet packages
+        run: |
+          dotnet nuget push "dist/dotnet/*.nupkg" \
+            --api-key "${{ steps.nuget_login.outputs.NUGET_API_KEY }}" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
