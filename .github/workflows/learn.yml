@@ -25,16 +25,16 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: .repo
-      - name: Install Dependencies
-        id: install_dependencies
-        run: cd .repo && yarn install --check-files --frozen-lockfile
-      - name: Create dotnet artifact
-        id: create_dotnet_artifact
-        run: cd .repo && npx projen package:dotnet
-      - name: Collect dotnet artifact
-        id: collect_dotnet_artifact
-        run: mv .repo/dist dist
-      - name: Echo
+      # - name: Install Dependencies
+      #   id: install_dependencies
+      #   run: cd .repo && yarn install --check-files --frozen-lockfile
+      # - name: Create dotnet artifact
+      #   id: create_dotnet_artifact
+      #   run: cd .repo && npx projen package:dotnet
+      # - name: Collect dotnet artifact
+      #   id: collect_dotnet_artifact
+      #   run: mv .repo/dist dist
+      - name: Echo username
         run: echo "NUGET_USERNAME -> $NUGET_USERNAME"
         env:
           NUGET_USERNAME: ${{ secrets.NUGET_USERNAME }}
@@ -43,10 +43,14 @@ jobs:
         uses: NuGet/login@v1
         with:
           user: ${{ secrets.NUGET_USERNAME }}
+      - name: Echo key
+        run: echo "KEY -> $KEY"
+        env:
+          KEY: ${{ steps.nuget_login.outputs.NUGET_API_KEY }}
 
-      - name: Publish NuGet packages
-        run: |
-          dotnet nuget push "dist/dotnet/*.nupkg" \
-            --api-key "${{ steps.nuget_login.outputs.NUGET_API_KEY }}" \
-            --source https://api.nuget.org/v3/index.json \
-            --skip-duplicate
+      # - name: Publish NuGet packages
+      #   run: |
+      #     dotnet nuget push "dist/dotnet/*.nupkg" \
+      #       --api-key "${{ steps.nuget_login.outputs.NUGET_API_KEY }}" \
+      #       --source https://api.nuget.org/v3/index.json \
+      #       --skip-duplicate
