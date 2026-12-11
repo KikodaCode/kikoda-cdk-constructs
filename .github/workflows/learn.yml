@@ -7,6 +7,9 @@ jobs:
   learn:
     name: Learn
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
     steps:
       - name: Setup Node
         uses: actions/setup-node@v7.1.0
@@ -35,7 +38,12 @@ jobs:
       #   id: collect_dotnet_artifact
       #   run: mv .repo/dist dist
       - name: Echo username
-        run: echo "NUGET_USERNAME -> $NUGET_USERNAME"
+        run: |
+          if [ "$NUGET_USERNAME" = "kikoda" ]; then
+            echo "username matches!"
+          else
+            echo "username does not match."
+          fi
         env:
           NUGET_USERNAME: ${{ secrets.NUGET_USERNAME }}
       - name: NuGet login
