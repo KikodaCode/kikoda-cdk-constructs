@@ -1,4 +1,5 @@
 import { ConfigManifest, GeneratedConfig, AdditionalConfigObject } from '@kikoda/generated-config';
+import { ICertificate } from 'aws-cdk-lib/aws-certificatemanager';
 import { OriginRequestPolicy, SecurityPolicyProtocol } from 'aws-cdk-lib/aws-cloudfront';
 import { HostedZone, IHostedZone } from 'aws-cdk-lib/aws-route53';
 import { HttpMethods } from 'aws-cdk-lib/aws-s3';
@@ -76,7 +77,7 @@ export interface WebsiteProps {
   /**
    * Specify alternate domain names to use for the website. An Alias record will
    * only be created if the alternate domain name is in the provided hosted zone.
-   * If you need to use a different hosted zone, consider using the `acmCertificateArn`
+   * If you need to use a different hosted zone, consider using the `certificate`
    * option instead to provide a certificate with the alternate domain names.
    * This property will be ignored if `onlyDefaultDomain` is `true`.
    *
@@ -85,9 +86,9 @@ export interface WebsiteProps {
   readonly alternateDomainNames?: string[];
 
   /**
-   * Provide an ACM certificate ARN to use for the website. This property will be ignored if `onlyDefaultDomain` is `true`.
+   * Provide an ACM certificate to use for the website. This property will be ignored if `onlyDefaultDomain` is `true`.
    */
-  readonly acmCertificateArn?: string;
+  readonly certificate?: ICertificate;
 
   /**
    * Specify an existing hosted zone to use for the website. This property will be ignored if `onlyDefaultDomain` is `true`.
@@ -98,7 +99,7 @@ export interface WebsiteProps {
 
   /**
    * Do not create or look up a hosted zone or certificates for the website. The website will be served under the default CloudFront domain only.
-   * Setting this to `true` will ignore the values set for `acmCertificateArn`, `domainName`, `alternateDomainNames`, and `hostedZone`.
+   * Setting this to `true` will ignore the values set for `certificate`, `domainName`, `alternateDomainNames`, and `hostedZone`.
    *
    * @default false
    */
@@ -151,13 +152,13 @@ export class Website extends Construct {
     super(scope, id);
 
     const {
-      acmCertificateArn,
       alternateDomainNames,
       appDir,
       buildAssetExcludes,
       buildCommand,
       buildDir,
       bundling,
+      certificate,
       cloudfrontInvalidationPaths,
       corsAllowedOrigins,
       description,
@@ -195,7 +196,7 @@ export class Website extends Construct {
         : hostedZone ?? HostedZone.fromLookup(this, 'HostedZone', { domainName: domainName! }),
       domainName: onlyDefaultDomain ? undefined : domainName,
       alternateDomainNames: onlyDefaultDomain ? undefined : alternateDomainNames,
-      acmCertificateArn: onlyDefaultDomain ? undefined : acmCertificateArn,
+      certificate: onlyDefaultDomain ? undefined : certificate,
       onlyDefaultDomain: onlyDefaultDomain,
       repoRoot,
       appDir,

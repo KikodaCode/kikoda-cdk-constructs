@@ -1,5 +1,5 @@
 import { execSync, ExecSyncOptions } from 'child_process';
-import { ArnFormat, AssetStaging, DockerImage, FileCopyOptions, Stack, Token } from 'aws-cdk-lib';
+import { Arn, ArnFormat, AssetStaging, DockerImage, FileCopyOptions, Token } from 'aws-cdk-lib';
 import {
   Certificate,
   CertificateValidation,
@@ -44,11 +44,13 @@ export interface SinglePageAppProps {
   readonly alternateDomainNames?: string[];
 
   /**
-   * Specify an ARN of an ACM certificate to use for the Cloudfront Distribution. This is
-   * useful when you are deploying to a region other than `us-east-1`, as Cloudfront
-   * requires the certificate to be in `us-east-1`. This property will be ignored if `onlyDefaultDomain` is `true`.
+   * Specify an ACM certificate to use for the Cloudfront Distribution.
+   *
+   * This is useful when you are deploying to a region other than `us-east-1`,
+   * as Cloudfront requires the certificate to be in `us-east-1`.
+   * This property will be ignored if `onlyDefaultDomain` is `true`.
    */
-  readonly acmCertificateArn?: string;
+  readonly certificate?: ICertificate;
 
   /**
    * Additional sources to deploy to the bucket.
@@ -57,7 +59,7 @@ export interface SinglePageAppProps {
 
   /**
    * Do not create or look up a hosted zone or certificates for the website. The website will be served under the default CloudFront domain only.
-   * Setting this to `true` will ignore the values set for `acmCertificateArn`, `domainName`, `alternateDomainNames`, and `hostedZone`.
+   * Setting this to `true` will ignore the values set for `certificate`, `domainName`, `alternateDomainNames`, and `hostedZone`.
    *
    * @default false
    */
@@ -137,23 +139,21 @@ export class SinglePageApp extends Construct {
   constructor(scope: Construct, id: string, props: SinglePageAppProps) {
     super(scope, id);
 
-    // check domain props
-    if (
-      !props.onlyDefaultDomain &&
-      (props.domainName === undefined || props.hostedZone === undefined)
-    ) {
+    // Validate domain props.
+    if (!props.onlyDefaultDomain && (!props.domainName || !props.hostedZone)) {
       throw new Error(
-        `domainName and hostedZone must be provided if onlyDefaultDomain is not true`,
+        `domainName and hostedZone must be provided if onlyDefaultDomain is not set to true`,
       );
     }
 
     let certificate: ICertificate | undefined = undefined;
+    const altDomainNames = props.alternateDomainNames ?? [];
 
     if (!props.onlyDefaultDomain) {
-      // Resolve the ACM certificate if provided or create one
-      if (props.acmCertificateArn) {
-        const certificateRegion = Stack.of(this).splitArn(
-          props.acmCertificateArn,
+      // Resolve the certificate if provided or create one.
+      if (props.certificate) {
+        const certificateRegion = Arn.split(
+          props.certificate.certificateArn,
           ArnFormat.SLASH_RESOURCE_NAME,
         ).region;
 
@@ -163,25 +163,20 @@ export class SinglePageApp extends Construct {
           );
         }
 
-        certificate = Certificate.fromCertificateArn(this, 'Certificate', props.acmCertificateArn);
+        certificate = props.certificate;
       }
-      // Create a new certificate only if all the domain names are in the same hosted zone
-      else if (
-        props.alternateDomainNames?.every(domainName =>
-          domainName.endsWith(props.hostedZone!.zoneName),
-        ) ||
-        !props.alternateDomainNames
-      ) {
+      // Create a new certificate only if all the domain names are in the same hosted zone.
+      else if (altDomainNames.every(domain => domain.endsWith(props.hostedZone!.zoneName))) {
         certificate = new Certificate(this, 'Certificate', {
           domainName: props.domainName!,
           subjectAlternativeNames: props.alternateDomainNames,
           validation: CertificateValidation.fromDns(props.hostedZone),
         });
       }
-      // If the domain names are not in the same hosted zone and no certArn was provided, throw an error
+      // If the domain names are not in the same hosted zone and no certificate was provided, throw an error.
       else {
         throw new Error(
-          'The alternate domain names must be in the same hosted zone as the domain name or you must provide an ACM certificate with the acmCertificateArn prop.',
+          'The alternate domain names must be in the same hosted zone as the domain name or you must provide an ACM certificate with the certificate prop.',
         );
       }
     }
@@ -217,9 +212,7 @@ export class SinglePageApp extends Construct {
           responseHttpStatus: 200,
         },
       ],
-      domainNames: props.onlyDefaultDomain
-        ? undefined
-        : [props.domainName!, ...(props.alternateDomainNames ?? [])],
+      domainNames: props.onlyDefaultDomain ? undefined : [props.domainName!, ...altDomainNames],
       certificate,
       minimumProtocolVersion: props.securityPolicy ?? SecurityPolicyProtocol.TLS_V1_2_2021,
     });
@@ -293,7 +286,7 @@ export class SinglePageApp extends Construct {
 
     if (!props.onlyDefaultDomain) {
       // Create an ALIAS record for all the specified domain names
-      [props.domainName!, ...(props.alternateDomainNames || [])].forEach(domainName => {
+      [props.domainName!, ...altDomainNames].forEach(domainName => {
         // only create the record if it's in the provided hosted zone
         if (domainName.endsWith(props.hostedZone!.zoneName)) {
           new ARecord(this, `Alias-${domainName}`, {

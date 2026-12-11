@@ -3928,12 +3928,12 @@ const websiteProps: WebsiteProps = { ... }
 | --- | --- | --- |
 | <code><a href="#@kikoda/cdk-constructs.WebsiteProps.property.appDir">appDir</a></code> | <code>string</code> | The full absolute path of the Single Page App. |
 | <code><a href="#@kikoda/cdk-constructs.WebsiteProps.property.stage">stage</a></code> | <code>string</code> | String indicator of which environment/stage is being deployed ex. |
-| <code><a href="#@kikoda/cdk-constructs.WebsiteProps.property.acmCertificateArn">acmCertificateArn</a></code> | <code>string</code> | Provide an ACM certificate ARN to use for the website. |
 | <code><a href="#@kikoda/cdk-constructs.WebsiteProps.property.alternateDomainNames">alternateDomainNames</a></code> | <code>string[]</code> | Specify alternate domain names to use for the website. |
 | <code><a href="#@kikoda/cdk-constructs.WebsiteProps.property.buildAssetExcludes">buildAssetExcludes</a></code> | <code>string[]</code> | Provide an array of glob patterns to exclude from the build output. |
 | <code><a href="#@kikoda/cdk-constructs.WebsiteProps.property.buildCommand">buildCommand</a></code> | <code>string</code> | The command for building the website (e.g. "yarn run build"). |
 | <code><a href="#@kikoda/cdk-constructs.WebsiteProps.property.buildDir">buildDir</a></code> | <code>string</code> | Path to the build output, relative to the `appDir`. |
 | <code><a href="#@kikoda/cdk-constructs.WebsiteProps.property.bundling">bundling</a></code> | <code>aws-cdk-lib.BundlingOptions</code> | *No description.* |
+| <code><a href="#@kikoda/cdk-constructs.WebsiteProps.property.certificate">certificate</a></code> | <code>aws-cdk-lib.aws_certificatemanager.ICertificate</code> | Provide an ACM certificate to use for the website. |
 | <code><a href="#@kikoda/cdk-constructs.WebsiteProps.property.cloudfrontInvalidationPaths">cloudfrontInvalidationPaths</a></code> | <code>string[]</code> | Specify the paths to be invalidated in the Cloudfront Distribution at the end of the deployment. |
 | <code><a href="#@kikoda/cdk-constructs.WebsiteProps.property.corsAllowedOrigins">corsAllowedOrigins</a></code> | <code>string[]</code> | Specify a list of allowed request origins to use when configuring CORS (must also specify `enableCors`). |
 | <code><a href="#@kikoda/cdk-constructs.WebsiteProps.property.description">description</a></code> | <code>string</code> | A description of the website. |
@@ -3975,20 +3975,6 @@ String indicator of which environment/stage is being deployed ex.
 
 ---
 
-##### `acmCertificateArn`<sup>Optional</sup> <a name="acmCertificateArn" id="@kikoda/cdk-constructs.WebsiteProps.property.acmCertificateArn"></a>
-
-```typescript
-public readonly acmCertificateArn: string;
-```
-
-- *Type:* string
-
-Provide an ACM certificate ARN to use for the website.
-
-This property will be ignored if `onlyDefaultDomain` is `true`.
-
----
-
 ##### `alternateDomainNames`<sup>Optional</sup> <a name="alternateDomainNames" id="@kikoda/cdk-constructs.WebsiteProps.property.alternateDomainNames"></a>
 
 ```typescript
@@ -4002,7 +3988,7 @@ Specify alternate domain names to use for the website.
 
 An Alias record will
 only be created if the alternate domain name is in the provided hosted zone.
-If you need to use a different hosted zone, consider using the `acmCertificateArn`
+If you need to use a different hosted zone, consider using the `certificate`
 option instead to provide a certificate with the alternate domain names.
 This property will be ignored if `onlyDefaultDomain` is `true`.
 
@@ -4055,6 +4041,20 @@ public readonly bundling: BundlingOptions;
 ```
 
 - *Type:* aws-cdk-lib.BundlingOptions
+
+---
+
+##### `certificate`<sup>Optional</sup> <a name="certificate" id="@kikoda/cdk-constructs.WebsiteProps.property.certificate"></a>
+
+```typescript
+public readonly certificate: ICertificate;
+```
+
+- *Type:* aws-cdk-lib.aws_certificatemanager.ICertificate
+
+Provide an ACM certificate to use for the website.
+
+This property will be ignored if `onlyDefaultDomain` is `true`.
 
 ---
 
@@ -4194,7 +4194,7 @@ public readonly onlyDefaultDomain: boolean;
 Do not create or look up a hosted zone or certificates for the website.
 
 The website will be served under the default CloudFront domain only.
-Setting this to `true` will ignore the values set for `acmCertificateArn`, `domainName`, `alternateDomainNames`, and `hostedZone`.
+Setting this to `true` will ignore the values set for `certificate`, `domainName`, `alternateDomainNames`, and `hostedZone`.
 
 ---
 
