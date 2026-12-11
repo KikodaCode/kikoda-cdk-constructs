@@ -89,6 +89,7 @@ const project = new AwsCdkConstructLibrary({
   publishToNuget: {
     dotNetNamespace: 'Kikoda.CdkConstructs',
     packageId: 'Kikoda.CdkConstructs',
+    trustedPublishing: true,
   },
 });
 

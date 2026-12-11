@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { jest, describe, test, expect } from '@jest/globals';
 import { Stack } from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
+import { Certificate } from 'aws-cdk-lib/aws-certificatemanager';
 import { HostedZone, HostedZoneProviderProps, IHostedZone } from 'aws-cdk-lib/aws-route53';
 import { CorsRule, HttpMethods } from 'aws-cdk-lib/aws-s3';
 import { Construct } from 'constructs';
@@ -232,12 +233,16 @@ describe('Given simple Single Page App', () => {
   });
 
   test('uses an existing ACM certificate', () => {
-    const certificateArn =
-      'arn:aws:acm:us-east-1:123456789012:certificate/12345678-1234-1234-1234-123456789012';
+    const stack = new Stack();
+    const certificate = Certificate.fromCertificateArn(
+      stack,
+      'Certificate',
+      'arn:aws:acm:us-east-1:123456789012:certificate/12345678-1234-1234-1234-123456789012',
+    );
     const certificateStack = new SPAStack({
       appDir: __dirname,
       domainName,
-      acmCertificateArn: certificateArn,
+      certificate,
       indexDoc: 'indexDoc',
     });
     const certificateTemplate = Template.fromStack(certificateStack);
@@ -245,20 +250,26 @@ describe('Given simple Single Page App', () => {
     certificateTemplate.hasResourceProperties('AWS::CloudFront::Distribution', {
       DistributionConfig: {
         ViewerCertificate: {
-          AcmCertificateArn: certificateArn,
+          AcmCertificateArn: certificate.certificateArn,
         },
       },
     });
   });
 
   test('rejects an ACM certificate outside us-east-1', () => {
+    const stack = new Stack();
+    const certificate = Certificate.fromCertificateArn(
+      stack,
+      'Certificate',
+      'arn:aws:acm:us-west-2:123456789012:certificate/12345678-1234-1234-1234-123456789012',
+    );
+
     expect(
       () =>
         new SPAStack({
           appDir: __dirname,
           domainName,
-          acmCertificateArn:
-            'arn:aws:acm:us-west-2:123456789012:certificate/12345678-1234-1234-1234-123456789012',
+          certificate,
           indexDoc: 'indexDoc',
         }),
     ).toThrow('The certificate must be in the us-east-1 region');
