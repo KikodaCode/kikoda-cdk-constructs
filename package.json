@@ -49,7 +49,7 @@
   "devDependencies": {
     "@jest/globals": "^30.5.2",
     "@kikoda/generated-config": "0.5.1",
-    "@kikoda/projen-templates": "^0.3.0",
+    "@kikoda/projen-templates": "^0.3.1",
     "@types/fs-extra": "^9.0.13",
     "@types/jest": "^27",
     "@types/lodash": "4.14.191",
@@ -75,7 +75,7 @@
     "jsii-pacmak": "^1.143.0",
     "jsii-rosetta": "1.x",
     "prettier": "^2.8.8",
-    "projen": "^0.105.20",
+    "projen": "^0.105.33",
     "ts-jest": "^27",
     "ts-node": "^10",
     "typescript": "^4.9.5"
