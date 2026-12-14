@@ -95,6 +95,12 @@ pipeline.addStage(stage);
 ```
 ```
 
+## Migration Guides
+
+- [Version 0.7 Migration Guide](docs/migrations/v0.7.md)
+- [Version 0.6 Migration Guide](docs/migrations/v0.6.md)
+- [Version 0.5 Migration Guide](docs/migrations/v0.5.md)
+
 ## Opening Issues
 
 If you encounter a bug with this package, we want to hear about it. Before opening a new issue, search the existing issues to avoid duplicates.

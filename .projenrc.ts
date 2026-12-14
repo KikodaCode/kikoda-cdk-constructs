@@ -84,8 +84,14 @@ const project = new AwsCdkConstructLibrary({
   jestOptions: {
     jestConfig: {
       coveragePathIgnorePatterns: ['/node_modules/', 'test/util.ts'],
+      globals: {
+        'ts-jest': {
+          isolatedModules: true,
+        },
+      },
     },
   },
+  typecheckTests: true,
   publishToNuget: {
     dotNetNamespace: 'Kikoda.CdkConstructs',
     packageId: 'Kikoda.CdkConstructs',

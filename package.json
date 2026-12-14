@@ -126,6 +126,12 @@
       "/node_modules/",
       "test/util.ts"
     ],
+    "globals": {
+      "ts-jest": {
+        "tsconfig": "tsconfig.dev.json",
+        "isolatedModules": true
+      }
+    },
     "testMatch": [
       "<rootDir>/@(src|test)/**/*(*.)@(spec|test).ts?(x)",
       "<rootDir>/@(src|test)/**/__tests__/**/*.ts?(x)",
@@ -157,12 +163,7 @@
         }
       ]
     ],
-    "preset": "ts-jest",
-    "globals": {
-      "ts-jest": {
-        "tsconfig": "tsconfig.dev.json"
-      }
-    }
+    "preset": "ts-jest"
   },
   "types": "lib/index.d.ts",
   "jsii": {
