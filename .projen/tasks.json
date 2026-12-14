@@ -636,6 +636,15 @@
       "description": "Run tests",
       "steps": [
         {
+          "name": "Type-check the test suite",
+          "execArgs": [
+            "tsc",
+            "--noEmit",
+            "-p",
+            "tsconfig.dev.json"
+          ]
+        },
+        {
           "execArgs": [
             "jest",
             "--passWithNoTests",

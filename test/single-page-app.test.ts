@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { jest, describe, test, expect } from '@jest/globals';
-import { Stack } from 'aws-cdk-lib';
+import { App, Stack } from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import { Certificate } from 'aws-cdk-lib/aws-certificatemanager';
 import { HostedZone, HostedZoneProviderProps, IHostedZone } from 'aws-cdk-lib/aws-route53';
@@ -232,6 +232,31 @@ describe('Given simple Single Page App', () => {
     });
   });
 
+  test('uses a created ACM certificate', () => {
+    const stack = new Stack();
+    const certificate = new Certificate(stack, 'Certificate', { domainName });
+    const hostedZone = HostedZone.fromLookup(stack, 'HostedZone', { domainName });
+    new SinglePageApp(stack, 'SinglePageApp', {
+      appDir: __dirname,
+      domainName,
+      hostedZone,
+      indexDoc: 'indexDoc',
+      certificate,
+    });
+
+    const certificateTemplate = Template.fromStack(stack);
+
+    certificateTemplate.hasResourceProperties('AWS::CloudFront::Distribution', {
+      DistributionConfig: {
+        ViewerCertificate: {
+          AcmCertificateArn: {
+            Ref: Match.anyValue(),
+          },
+        },
+      },
+    });
+  });
+
   test('uses an existing ACM certificate', () => {
     const stack = new Stack();
     const certificate = Certificate.fromCertificateArn(
@@ -239,13 +264,15 @@ describe('Given simple Single Page App', () => {
       'Certificate',
       'arn:aws:acm:us-east-1:123456789012:certificate/12345678-1234-1234-1234-123456789012',
     );
-    const certificateStack = new SPAStack({
+    const hostedZone = HostedZone.fromLookup(stack, 'HostedZone', { domainName });
+    new SinglePageApp(stack, 'SinglePageApp', {
       appDir: __dirname,
       domainName,
-      certificate,
+      hostedZone,
       indexDoc: 'indexDoc',
+      certificate,
     });
-    const certificateTemplate = Template.fromStack(certificateStack);
+    const certificateTemplate = Template.fromStack(stack);
 
     certificateTemplate.hasResourceProperties('AWS::CloudFront::Distribution', {
       DistributionConfig: {
@@ -273,6 +300,37 @@ describe('Given simple Single Page App', () => {
           indexDoc: 'indexDoc',
         }),
     ).toThrow('The certificate must be in the us-east-1 region');
+  });
+
+  test('allow creating an ACM certificate for environment-agnostic stacks', () => {
+    const agnosticStack = new SPAStack({ appDir: __dirname, domainName, indexDoc: 'indexDoc' });
+    const agnosticTemplate = Template.fromStack(agnosticStack);
+
+    agnosticTemplate.hasResourceProperties('AWS::CloudFront::Distribution', {
+      DistributionConfig: {
+        ViewerCertificate: {
+          AcmCertificateArn: Match.anyValue(),
+        },
+      },
+    });
+  });
+
+  test('rejects creating an ACM certificate if stack is deployed outside us-east-1', () => {
+    const createStack = () => {
+      const app = new App();
+      const stack = new Stack(app, 'Stack', { env: { region: 'us-west-2' } });
+      const hostedZone = HostedZone.fromLookup(stack, 'HostedZone', { domainName });
+      new SinglePageApp(stack, 'SinglePageApp', {
+        appDir: __dirname,
+        domainName,
+        hostedZone,
+        indexDoc: 'indexDoc',
+      });
+    };
+
+    expect(createStack).toThrow(
+      'A certificate in the us-east-1 region must be provided if deploying to a region outside us-east-1.',
+    );
   });
 
   test('rejects alternate domain names outside the hosted zone', () => {

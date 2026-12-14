@@ -1,5 +1,15 @@
 import { execSync, ExecSyncOptions } from 'child_process';
-import { Arn, ArnFormat, AssetStaging, DockerImage, FileCopyOptions, Token } from 'aws-cdk-lib';
+import {
+  Arn,
+  ArnFormat,
+  AssetStaging,
+  DockerImage,
+  FileCopyOptions,
+  Resource,
+  Stack,
+  Token,
+  TokenComparison,
+} from 'aws-cdk-lib';
 import {
   Certificate,
   CertificateValidation,
@@ -147,23 +157,34 @@ export class SinglePageApp extends Construct {
     }
 
     let certificate: ICertificate | undefined = undefined;
+    const stackRegion = Stack.of(this).region;
     const altDomainNames = props.alternateDomainNames ?? [];
 
     if (!props.onlyDefaultDomain) {
       // Resolve the certificate if provided or create one.
       if (props.certificate) {
-        const certificateRegion = Arn.split(
-          props.certificate.certificateArn,
-          ArnFormat.SLASH_RESOURCE_NAME,
-        ).region;
+        const certificateRegion = Token.isUnresolved(props.certificate.certificateArn)
+          ? Resource.isOwnedResource(props.certificate)
+            ? props.certificate.env.region
+            : undefined
+          : Arn.split(props.certificate.certificateArn, ArnFormat.SLASH_RESOURCE_NAME).region;
 
-        if (!Token.isUnresolved(certificateRegion) && certificateRegion !== 'us-east-1') {
+        if (
+          certificateRegion &&
+          Token.compareStrings(certificateRegion, 'us-east-1') === TokenComparison.DIFFERENT
+        ) {
           throw new Error(
             `The certificate must be in the us-east-1 region and the certificate you provided is in ${certificateRegion}.`,
           );
         }
 
         certificate = props.certificate;
+      }
+      // Certificates outside us-east-1 cannot be used with CloudFront, throw an error.
+      else if (Token.compareStrings(stackRegion, 'us-east-1') === TokenComparison.DIFFERENT) {
+        throw new Error(
+          'A certificate in the us-east-1 region must be provided if deploying to a region outside us-east-1.',
+        );
       }
       // Create a new certificate only if all the domain names are in the same hosted zone.
       else if (altDomainNames.every(domain => domain.endsWith(props.hostedZone!.zoneName))) {
